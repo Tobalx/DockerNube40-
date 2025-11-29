@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  web:
+    build: .
+    container_name: node_app
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: maridb   #-------------ACA----------- cambia el nombre  del host
+      DB_USER: root
+      DB_PASS: 1234
+      DB_NAME: testdb
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 10s 
+      timeout: 5s
+      retries: 3
+  
+
+  mariadb:   #-------------ACA----------- cambia el nombre
+    image: mariadb:11 #-------------ACA-----------
+    container_name: mariadb_container
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 1234
+      MYSQL_DATABASE: testdb
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql #-------------ACA----------- nombre
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost"]   #-------------ACA-----------
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  mariadb_data:  #-------------ACA-----------
